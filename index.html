@@ -392,7 +392,7 @@ function adhanCheck(){
 
 
 /* ================= تحديث تلقائي: يعيد تحميل الصفحة إذا نُشرت نسخة جديدة ================= */
-const BUILD = "20261207081715";
+const BUILD = "20261207082224";
 async function checkUpdate(){
   try{
     const r = await fetch(location.pathname + "?v=" + Date.now(), {cache:"no-store"});
@@ -494,7 +494,7 @@ function qUI(state, msg){ // off | loading | on | err
 
 /* ===== نافذة المشغّل: تظهر فوق آخر بطاقة في الشريط السفلي أثناء التلاوة ===== */
 function placePlayer(){
-  const w=$("ytwrap"), playing=(qWant||fajrMode);
+  const w=$("ytwrap"), playing=false;   // المشغّل يبقى مخفياً دائماً (صوت فقط)
   w.classList.toggle("show", playing);
   if(playing){
     const cards=document.querySelectorAll("#events .ev"); const c=cards[cards.length-1];
@@ -509,7 +509,7 @@ function diag(){
   const r=$("ytwrap").getBoundingClientRect();
   $("qFajr").textContent = `تشخيص: شاشة ${innerWidth}×${innerHeight} · مشغّل ${Math.round(r.width)}×${Math.round(r.height)} · حالات ${ytLog.slice(-6).join(",")}${autoplayBlocked?" · منع تشغيل تلقائي":""}`;
 }
-setInterval(diag, 1000);
+// setInterval(diag, 1000);  // تشخيص معطّل
 function unexpectedPause(){
   const now=Date.now(); pauseFix=pauseFix.filter(t=>now-t<60000);
   if(pauseFix.length<3){ pauseFix.push(now); setTimeout(()=>{ if((qWant||fajrMode) && ytReady && !adhanBusy) yt.playVideo(); },1200); }
@@ -529,6 +529,7 @@ function createYT(){
       onAutoplayBlocked: ()=>{ autoplayBlocked=true; diag(); },
       onStateChange: e=>{
         ytLog.push(e.data); if(ytLog.length>20) ytLog.shift();
+        if(e.data===YT.PlayerState.BUFFERING && (qWant||fajrMode)){ clearTimeout(window._bufT); window._bufT=setTimeout(()=>{ if(yt.getPlayerState()===3) $("qHint").textContent = PLAYLIST[idx].ar+" · الإنترنت بطيء · جاري التحميل…"; },4000); }
         if(e.data===YT.PlayerState.PLAYING){ errStreak=0; if(!fajrMode) qUI("on"); placePlayer(); }
         if(e.data===YT.PlayerState.PAUSED && (qWant||fajrMode) && !adhanBusy) unexpectedPause();
         if(e.data===YT.PlayerState.ENDED && fajrMode){ fajrEnd(); return; }
