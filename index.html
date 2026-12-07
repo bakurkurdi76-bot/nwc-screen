@@ -392,7 +392,7 @@ function adhanCheck(){
 
 
 /* ================= تحديث تلقائي: يعيد تحميل الصفحة إذا نُشرت نسخة جديدة ================= */
-const BUILD = "20261207080732";
+const BUILD = "20261207081715";
 async function checkUpdate(){
   try{
     const r = await fetch(location.pathname + "?v=" + Date.now(), {cache:"no-store"});
@@ -503,7 +503,13 @@ function placePlayer(){
   } else Object.assign(w.style,{left:"0px", top:"auto", bottom:"0px", width:"240px", height:"240px"});
 }
 setInterval(placePlayer, 1000);
-let pauseFix = [];
+let pauseFix = [], ytLog = [], autoplayBlocked = false;
+function diag(){
+  if(!(qWant||fajrMode)) return;
+  const r=$("ytwrap").getBoundingClientRect();
+  $("qFajr").textContent = `تشخيص: شاشة ${innerWidth}×${innerHeight} · مشغّل ${Math.round(r.width)}×${Math.round(r.height)} · حالات ${ytLog.slice(-6).join(",")}${autoplayBlocked?" · منع تشغيل تلقائي":""}`;
+}
+setInterval(diag, 1000);
 function unexpectedPause(){
   const now=Date.now(); pauseFix=pauseFix.filter(t=>now-t<60000);
   if(pauseFix.length<3){ pauseFix.push(now); setTimeout(()=>{ if((qWant||fajrMode) && ytReady && !adhanBusy) yt.playVideo(); },1200); }
@@ -520,7 +526,9 @@ function createYT(){
       onReady: ()=>{ ytReady=true; ytTries=0;
         try{ const f=yt.getIframe(); f.setAttribute("tabindex","-1"); f.setAttribute("loading","eager"); }catch(e){}
         if(fajrMode){ fajrMode=false; fajrStart(); } else if(ls.get("quranOn",0)) qPlay(); else qUI("off"); },
+      onAutoplayBlocked: ()=>{ autoplayBlocked=true; diag(); },
       onStateChange: e=>{
+        ytLog.push(e.data); if(ytLog.length>20) ytLog.shift();
         if(e.data===YT.PlayerState.PLAYING){ errStreak=0; if(!fajrMode) qUI("on"); placePlayer(); }
         if(e.data===YT.PlayerState.PAUSED && (qWant||fajrMode) && !adhanBusy) unexpectedPause();
         if(e.data===YT.PlayerState.ENDED && fajrMode){ fajrEnd(); return; }
