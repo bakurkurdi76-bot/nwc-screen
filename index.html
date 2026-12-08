@@ -74,6 +74,8 @@
   .tag.wq{background:rgba(0,166,200,.2);color:#8fe2f5}
   .tag.nat{background:rgba(120,200,90,.18);color:#b5e79a}
   .tag.sch{background:rgba(255,190,90,.18);color:#ffd28f}
+  .tag.soc{background:rgba(240,130,170,.18);color:#f7a8c4}
+  .tag.cul{background:rgba(170,140,255,.18);color:#c9b8ff}
   .ev .n{font-size:5.4vh;font-weight:700;line-height:1}
   .ev .n span{font-size:2vh;font-weight:400;color:var(--muted);margin-inline-start:.4vw}
   .ev .t1{font-size:2.3vh;font-weight:600}
@@ -193,7 +195,19 @@ const FIXED = [
   {ar:"اليوم العالمي لرصد المياه", en:"World Water Monitoring Day", m:9, d:18, cat:"wq"},
   {ar:"اليوم الوطني", en:"Saudi National Day", m:9, d:23, cat:"nat"},
   {ar:"اليوم العالمي للتقييس", en:"World Standards Day", m:10, d:14, cat:"wq"},
+  {ar:"اليوم العالمي للمترولوجيا", en:"World Metrology Day", m:5, d:20, cat:"wq"},
+  {ar:"اليوم العالمي لسلامة الأغذية", en:"World Food Safety Day", m:6, d:7, cat:"wq"},
+  {ar:"اليوم العالمي للاعتماد", en:"World Accreditation Day", m:6, d:9, cat:"wq"},
+  {ar:"يوم الأم", en:"Mother's Day", m:3, d:21, cat:"soc"},
+  {ar:"يوم الأب", en:"Father's Day", m:6, nth:3, dow:0, cat:"soc"},      // ثالث أحد من يونيو
+  {ar:"اليوم العالمي للطفل", en:"World Children's Day", m:11, d:20, cat:"soc"},
+  {ar:"اليوم العالمي للغة العربية", en:"World Arabic Language Day", m:12, d:18, cat:"cul"},
 ];
+/* تاريخ حدث في سنة معيّنة: يوم ثابت، أو (الترتيب + يوم الأسبوع) مثل ثالث أحد */
+function fixedDate(e, y){
+  if(e.nth){ const d=new Date(y,e.m-1,1); while(d.getDay()!==e.dow) d.setDate(d.getDate()+1); d.setDate(d.getDate()+7*(e.nth-1)); return d; }
+  return new Date(y,e.m-1,e.d);
+}
 
 /* أحداث هجرية (تُحسب تلقائياً بتقويم أم القرى): [شهر هجري, يوم] */
 const HIJRI = [
@@ -214,7 +228,7 @@ const SCHOOL = [
   {ar:"إجازة نهاية العام الدراسي", en:"End of School Year", date:"2027-06-24", cat:"sch"},
 ];
 
-const TAGS = {rel:["ديني","rel"], wq:["جودة ومياه","wq"], nat:["وطني","nat"], sch:["تعليم","sch"]};
+const TAGS = {rel:["ديني","rel"], wq:["جودة ومياه","wq"], nat:["وطني","nat"], sch:["تعليم","sch"], soc:["اجتماعي","soc"], cul:["ثقافي","cul"]};
 
 /* ================= أدوات ================= */
 const $ = id => document.getElementById(id);
@@ -235,7 +249,7 @@ function buildEvents(){
   let q = qualityDay(y); if(q<today) q = qualityDay(y+1);
   list.push({ar:"يوم الجودة العالمي", en:"World Quality Day", date:q, cat:"wq"});
   // الثابتة
-  FIXED.forEach(e=>{let d=new Date(y,e.m-1,e.d); if(d<today) d=new Date(y+1,e.m-1,e.d); list.push({...e,date:d});});
+  FIXED.forEach(e=>{let d=fixedDate(e,y); if(d<today) d=fixedDate(e,y+1); list.push({...e,date:d});});
   // الهجرية: مسح 400 يوم قادمة
   const found = {};
   for(let i=0;i<400;i++){
@@ -392,7 +406,7 @@ function adhanCheck(){
 
 
 /* ================= تحديث تلقائي: يعيد تحميل الصفحة إذا نُشرت نسخة جديدة ================= */
-const BUILD = "20261208083105";
+const BUILD = "20261208115915";
 async function checkUpdate(){
   try{
     const r = await fetch(location.pathname + "?v=" + Date.now(), {cache:"no-store"});
