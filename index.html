@@ -392,7 +392,7 @@ function adhanCheck(){
 
 
 /* ================= تحديث تلقائي: يعيد تحميل الصفحة إذا نُشرت نسخة جديدة ================= */
-const BUILD = "20261207082224";
+const BUILD = "20261208083105";
 async function checkUpdate(){
   try{
     const r = await fetch(location.pathname + "?v=" + Date.now(), {cache:"no-store"});
@@ -529,7 +529,7 @@ function createYT(){
       onAutoplayBlocked: ()=>{ autoplayBlocked=true; diag(); },
       onStateChange: e=>{
         ytLog.push(e.data); if(ytLog.length>20) ytLog.shift();
-        if(e.data===YT.PlayerState.BUFFERING && (qWant||fajrMode)){ clearTimeout(window._bufT); window._bufT=setTimeout(()=>{ if(yt.getPlayerState()===3) $("qHint").textContent = PLAYLIST[idx].ar+" · الإنترنت بطيء · جاري التحميل…"; },4000); }
+        if(e.data===YT.PlayerState.BUFFERING && (qWant||fajrMode)){ clearTimeout(window._bufT); window._bufT=setTimeout(()=>{ if(yt.getPlayerState()===3) $("qHint").textContent = PLAYLIST[idx].ar+" · الإنترنت بطيء · جاري التحميل… (متصفح " + ((navigator.userAgent.match(/Chrome\/(\d+)/)||[])[1]||"؟") + ")"; },4000); }
         if(e.data===YT.PlayerState.PLAYING){ errStreak=0; if(!fajrMode) qUI("on"); placePlayer(); }
         if(e.data===YT.PlayerState.PAUSED && (qWant||fajrMode) && !adhanBusy) unexpectedPause();
         if(e.data===YT.PlayerState.ENDED && fajrMode){ fajrEnd(); return; }
