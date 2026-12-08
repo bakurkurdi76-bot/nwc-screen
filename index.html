@@ -401,7 +401,7 @@ function adhanCheck(){
 
 
 /* ================= تحديث تلقائي: يعيد تحميل الصفحة إذا نُشرت نسخة جديدة ================= */
-const BUILD = "20261208122507";
+const BUILD = "20261208143043";
 async function checkUpdate(){
   try{
     const r = await fetch(location.pathname + "?v=" + Date.now(), {cache:"no-store"});
@@ -488,13 +488,14 @@ let pos  = ls.get("qPos2",{});                      // آخر سورة لكل ق
 let qWant = false, fails = 0, fajrMode = false;
 const qa = new Audio(); qa.preload = "auto";
 const has = (r,s) => !(r.missing||[]).includes(s);
-const sura = () => { let s = pos[rIdx] || 1; while(!has(RECITERS[rIdx], s)) s = s>=114 ? 1 : s+1; return s; };
+function firstSura(){ const s = 1 + Math.floor(Math.random()*114); pos[rIdx]=s; ls.set("qPos2",pos); return s; }
+const sura = () => { let s = pos[rIdx] || firstSura(); while(!has(RECITERS[rIdx], s)) s = s>=114 ? 1 : s+1; return s; };
 const pad = n => String(n).padStart(3,"0");
 function qUI(state){ // off | loading | on | err
   $("quran").classList.toggle("on", state==="on");
   $("qTitle").textContent = "القرآن الكريم · " + RECITERS[rIdx].ar;
   const s = "سورة " + SURAS[sura()-1];
-  $("qHint").textContent = {off: s+" · OK للتشغيل · ◀ ▶ القارئ", loading: s+" · جاري التشغيل…",
+  $("qHint").textContent = {off: s+" · OK تشغيل · ◀▶ القارئ · ▲▼ السورة", loading: s+" · جاري التشغيل…",
                             on: s+" · OK للإيقاف", err: "تعذّر التحميل · محاولة أخرى…"}[state];
 }
 function qPlay(){ if(fajrMode) fajrEnd(); qWant=true; ls.set("quranOn",1); qUI("loading");
@@ -502,6 +503,8 @@ function qPlay(){ if(fajrMode) fajrEnd(); qWant=true; ls.set("quranOn",1); qUI("
 function qStop(){ qWant=false; ls.set("quranOn",0); qa.pause(); qUI("off"); }
 function qToggle(){ if(adhanBusy){ adh.pause(); quranWasOn=false; adhanBusy=false; adhanPrayer=null; return; } if(fajrMode){ fajrEnd(); return; } qWant ? qStop() : qPlay(); }
 function nextSura(){ let s=sura(); do{ s = s>=114 ? 1 : s+1; }while(!has(RECITERS[rIdx],s)); pos[rIdx]=s; ls.set("qPos2",pos); }
+function prevSura(){ let s=sura(); do{ s = s<=1 ? 114 : s-1; }while(!has(RECITERS[rIdx],s)); pos[rIdx]=s; ls.set("qPos2",pos); }
+function switchSura(d){ if(fajrMode) fajrEnd(); d>0 ? nextSura() : prevSura(); if(qWant) qPlay(); else qUI("off"); }
 function switchReciter(d){ if(fajrMode) fajrEnd(); rIdx=(rIdx+d+RECITERS.length)%RECITERS.length; ls.set("qReciter2",rIdx); if(qWant) qPlay(); else qUI("off"); }
 qa.addEventListener("playing", ()=>{ fails=0; if(!fajrMode) qUI("on"); });
 qa.addEventListener("ended",   ()=>{ if(fajrMode){ fajrEnd(); return; } nextSura(); if(qWant) qPlay(); });
@@ -519,6 +522,8 @@ document.addEventListener("keydown", e=>{
   if(["Enter"," ","MediaPlayPause","MediaPlay","MediaStop"].includes(k) || [13,23,85,179].includes(c)){ e.preventDefault(); qToggle(); }
   else if(k==="ArrowRight"||c===22){ e.preventDefault(); switchReciter(1); }
   else if(k==="ArrowLeft" ||c===21){ e.preventDefault(); switchReciter(-1); }
+  else if(k==="ArrowUp"   ||c===19){ e.preventDefault(); switchSura(1); }
+  else if(k==="ArrowDown" ||c===20){ e.preventDefault(); switchSura(-1); }
 });
 $("quran").addEventListener("click", qToggle);
 
